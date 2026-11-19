@@ -1,0 +1,5 @@
+supabase.env
+users.db
+__pycache__/
+.env
+uploads/

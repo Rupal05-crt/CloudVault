@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Details | CloudVault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="details-page">
+        <div class="details-card">
+
+            <h1>📁 File Details</h1>
+            <p class="details-subtitle">Information about your stored file</p>
+
+            <div class="detail-item">
+                <span>File Name</span>
+                <strong>{{ file_name }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>File Type</span>
+                <strong>{{ file_type }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>File Size</span>
+                <strong>{{ file_size }} KB</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Last Modified</span>
+                <strong>{{ modified }}</strong>
+            </div>
+
+            <a href="{{ url_for('home') }}" class="back-button">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+    </div>
+
+</body>
+</html>

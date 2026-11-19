@@ -1,0 +1,317 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CloudVault Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">☁ CloudVault</div>
+
+        <a href="/">Dashboard</a>
+        <a href="/">My Files</a>
+        <a href="/logout">Logout</a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <div class="header">
+            <h1>My Dashboard</h1>
+            <p>Welcome back! Manage your files in one place.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<!-- Search Files -->
+<div class="search-container">
+    <form action="{{ url_for('home', category=category) }}" method="GET">
+        <input
+            type="text"
+            name="q"
+            placeholder="🔍 Search your files..."
+            value="{{ search_query }}"
+        >
+        <button type="submit">Search</button>
+
+        {% if search_query %}
+            <a href="/" class="clear-search">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="category-filters">
+    <a href="{{ url_for('home', category='all', q=search_query) }}"
+       class="{{ 'active' if category == 'all' else '' }}">
+        All Files
+    </a>
+
+    <a href="{{ url_for('home', category='documents', q=search_query) }}"
+       class="{{ 'active' if category == 'documents' else '' }}">
+        Documents
+    </a>
+
+    <a href="{{ url_for('home', category='images', q=search_query) }}"
+       class="{{ 'active' if category == 'images' else '' }}">
+        Images
+    </a>
+
+    <a href="{{ url_for('home', category='archives', q=search_query) }}"
+       class="{{ 'active' if category == 'archives' else '' }}">
+        Archives
+    </a>
+</div>
+
+<div class="sort-container">
+    <label for="sort">Sort by:</label>
+
+    <form action="/" method="GET">
+        <input type="hidden" name="q" value="{{ search_query }}">
+        <input type="hidden" name="category" value="{{ category }}">
+
+        <select name="sort" id="sort" onchange="this.form.submit()">
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>
+                Newest First
+            </option>
+
+            <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>
+                Oldest First
+            </option>
+
+            <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>
+                Name (A-Z)
+            </option>
+
+            <option value="name_desc" {% if sort_by == 'name_desc' %}selected{% endif %}>
+                Name (Z-A)
+            </option>
+
+            <option value="largest" {% if sort_by == 'largest' %}selected{% endif %}>
+                Largest First
+            </option>
+
+            <option value="smallest" {% if sort_by == 'smallest' %}selected{% endif %}>
+                Smallest First
+            </option>
+        </select>
+    </form>
+</div>
+
+
+
+<!-- Storage Overview -->
+<div class="storage-overview">
+
+    <div class="storage-card">
+        <h3>Total Files</h3>
+        <p>{{ total_files }}</p>
+        <span>Files uploaded</span>
+    </div>
+
+    <div class="storage-card">
+        <h3>Storage Used</h3>
+        <p>{{ total_size_mb }} MB</p>
+        <span>Currently occupied</span>
+    </div>
+
+    <div class="storage-card">
+        <h3>Storage Capacity</h3>
+        <p>{{ storage_limit_mb / 1024 }} GB</p>
+        <span>Demo storage limit</span>
+    </div>
+
+</div>
+
+<!-- Storage Progress -->
+<div class="storage-progress">
+
+    <div class="progress-heading">
+        <span>Storage Usage</span>
+        <span>{{ storage_percentage }}%</span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill"
+             style="width: {{ storage_percentage }}%;">
+        </div>
+    </div>
+
+</div>
+
+
+        <!-- Upload Section -->
+        <div class="upload-box">
+
+            <h2>Upload New File</h2>
+            <br>
+
+            
+<form action="/upload" method="POST"
+      enctype="multipart/form-data"
+      id="uploadForm">
+
+    <div class="drop-zone" id="dropZone">
+        <span class="upload-icon">☁️</span>
+
+        <h3>Drag & Drop your files here</h3>
+
+        <p>or click below to browse your computer</p>
+
+        <label for="fileInput" class="browse-button">
+            Browse Files
+        </label>
+
+        <input type="file"
+               name="file"
+               id="fileInput"
+               hidden>
+
+        <p id="fileName">No file selected</p>
+    </div>
+
+    <button type="submit">+ Upload File</button>
+
+</form>
+
+
+        </div>
+
+        <!-- File Table -->
+        <h2>My Uploaded Files</h2>
+        <br>
+
+        <div class="table-container">
+
+            <table>
+
+                <tr>
+                    <th>File Name</th>
+                    <th>Size (KB)</th>
+                    <th>Last Modified</th>
+                    <th>Actions</th>
+                </tr>
+
+                {% for file in files %}
+
+                <tr>
+
+                    <!-- File Name and Icon -->
+                    <td>
+                        <span class="file-icon">{{ file.icon }}</span>
+                        {{ file.name }}
+                    </td>
+
+                    <!-- File Size -->
+                    <td>{{ file.size }} KB</td>
+
+                    <!-- Last Modified Date -->
+                    <td>{{ file.date | datetimeformat }}</td>
+
+                    <!-- Actions -->
+                    <td>
+                        <a href="{{ url_for('preview_file', filename=file.name) }}"
+   target="_blank">
+    Preview
+</a>
+<a href="{{ url_for('file_details', filename=file.name) }}"
+   target="_blank">
+    Details
+</a>
+
+                        <a href="{{ url_for('download_file', filename=file.name) }}">
+                            Download
+                        </a>
+
+                        <form action="{{ url_for('delete_file', filename=file.name) }}"
+                              method="POST">
+
+                            <button type="submit">Delete</button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">No files uploaded yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("fileInput");
+const fileName = document.getElementById("fileName");
+
+// Display selected filename
+fileInput.addEventListener("change", function() {
+    if (fileInput.files.length > 0) {
+        fileName.textContent = "Selected: " + fileInput.files[0].name;
+    }
+});
+
+// Highlight area when dragging a file
+dropZone.addEventListener("dragover", function(event) {
+    event.preventDefault();
+    dropZone.classList.add("drag-over");
+});
+
+// Remove highlight
+dropZone.addEventListener("dragleave", function() {
+    dropZone.classList.remove("drag-over");
+});
+
+// Handle dropped file
+dropZone.addEventListener("drop", function(event) {
+    event.preventDefault();
+    dropZone.classList.remove("drag-over");
+
+    const files = event.dataTransfer.files;
+
+    if (files.length > 0) {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(files[0]);
+
+        fileInput.files = dataTransfer.files;
+        fileName.textContent = "Selected: " + files[0].name;
+    }
+});
+</script>
+
+</body>
+</html>
