@@ -40,6 +40,20 @@ login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = "login"
 
+def init_db():
+    connection = sqlite3.connect("users.db")
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL
+        )
+    """)
+    connection.commit()
+    connection.close()
+
+init_db()
+
 
 def get_db_connection():
     connection = sqlite3.connect("users.db")
