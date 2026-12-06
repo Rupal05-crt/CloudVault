@@ -11,5 +11,5 @@ jobs:
     steps:
       - name: Query Supabase Database
         run: |
-          curl -f -s "${{ secrets.SUPABASE_URL }}/rest/v1/Keep_alive?select=id&limit=1" \
+          curl --fail-with-body -i "${{ secrets.SUPABASE_URL }}/rest/v1/Keep_alive?select=id&limit=1" \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}"
