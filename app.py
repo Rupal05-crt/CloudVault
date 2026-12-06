@@ -18,7 +18,7 @@ supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder="Templates")
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
 #error handler (large files)
